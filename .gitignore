@@ -1,0 +1,21 @@
+# Local environment credentials
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor and swap files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Runtime logs
+*.log
+
+
+# Others file
+Laporan BasisData_RasyaKhairi3.docx
