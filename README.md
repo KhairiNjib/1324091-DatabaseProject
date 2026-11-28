@@ -9,12 +9,6 @@ Aplikasi web sederhana untuk mengelola data customer, produk, dan invoice. Proye
 - Membuat dan mengubah invoice serta detail produk.
 - Melihat dan mencetak invoice.
 
-## Tampilan
-
-Contoh dashboard diambil dari tangkapan layar pada laporan proyek; angka yang terlihat adalah data contoh.
-
-![Dashboard Sistem Invoice](docs/screenshots/dashboard.png)
-
 ## Teknologi
 
 - PHP 8.2 dengan Apache dan ekstensi `mysqli`
@@ -22,22 +16,20 @@ Contoh dashboard diambil dari tangkapan layar pada laporan proyek; angka yang te
 - HTML, CSS, JavaScript, dan aset Bootstrap
 - Docker Compose
 
-## Struktur data (LRS)
+## Struktur data
 
-LRS aplikasi terdiri dari empat tabel:
+Database `dbinvoice1` memiliki empat tabel:
 
 | Tabel | Kolom utama |
 |---|---|
 | `customer` | `customer_id` (PK), `customer_name`, `address`, `city`, `phone` |
-| `invoice` | `invoice_id` (PK), `customer_id` (FK), `no_po`, `no_pr`, `payment`, `invoice_date` |
-| `detail_invoice` | `invoice_id` (PK, FK), `product_id` (PK, FK), `quantity`, `no_pr`, `extension` |
-| `product` | `product_id` (PK), `unit`, `description`, `price` |
+| `invoice` | `invoice_id` (PK), `customer_id` (FK, UNIQUE), `invoice_date`, `no_pr`, `no_po`, `payment` |
+| `invoice_detail` | `product_id` (FK, UNIQUE), `invoice_id` (FK, UNIQUE), `quantity`, `extension` |
+| `product` | `product_id` (PK), `description`, `price`, `unit` |
 
-`detail_invoice` memakai primary key gabungan (`invoice_id`, `product_id`) untuk mengidentifikasi baris produk pada sebuah invoice. Relasi satu-ke-banyaknya: customer → invoice, invoice → detail invoice, dan product → detail invoice.
+Relasi menghubungkan customer ke invoice, invoice ke detail invoice, serta product ke detail invoice.
 
-![LRS Sistem Invoice CV Kanthi Harum](docs/data-model.svg)
-
-**Perbedaan implementasi:** LRS ini mengikuti diagram yang diberikan. SQL yang dijalankan Compose (`Aplikasi/dbinvoice1.sql`) belum sama: tabelnya bernama `invoice_detail`, tidak memiliki kolom `no_pr` pada tabel detail, dan indeks `UNIQUE` membatasi satu invoice per customer serta satu detail per invoice/produk. Perlu menyelaraskan SQL dengan LRS sebelum mengandalkan relasi satu-ke-banyak yang digambarkan.
+Indeks unik pada dump saat ini membatasi satu invoice per customer, satu detail per invoice, dan satu pemakaian setiap produk di seluruh invoice. Tabel `invoice_detail` tidak memiliki primary key yang dideklarasikan.
 
 ## Menjalankan aplikasi
 
@@ -71,9 +63,6 @@ Database `dbinvoice1` dan data contoh dibuat dari `Aplikasi/dbinvoice1.sql` saat
 │   ├── koneksi.php        # Koneksi mysqli melalui environment variable
 │   ├── index.php          # Halaman awal
 │   └── home.php           # Dashboard
-├── docs/
-│   ├── data-model.svg      # Diagram LRS yang diberikan
-│   └── screenshots/       # Tangkapan layar GUI untuk README
 ├── docker-compose.yml
 ├── Laporan BasisData_RasyaKhairi3.docx
 └── Praktik_SA03_091_Rasya khairi Najib.pdf
@@ -83,6 +72,5 @@ Database `dbinvoice1` dan data contoh dibuat dari `Aplikasi/dbinvoice1.sql` saat
 
 - Fitur login/register saat ini berupa halaman antarmuka; autentikasi dan sesi pengguna belum diterapkan. Jangan gunakan aplikasi ini untuk data atau akses produksi.
 - Folder invoice bernama `invoice-sampel`, tetapi beberapa tautan navigasi mengarah ke folder `invoice` yang tidak tersedia. Halaman invoice dapat dibuka langsung melalui `http://localhost:8080/invoice-sampel/invoicelihat.php`.
-- Indeks unik pada dump database saat ini membatasi satu invoice per customer, satu detail per invoice, dan satu pemakaian setiap produk di seluruh detail invoice. Tinjau skema sebelum memakai data nyata atau membutuhkan banyak baris produk per invoice.
 - Dependensi tampilan tertentu dimuat dari CDN, sehingga memerlukan koneksi internet saat membuka halaman.
 - Belum ada test otomatis yang disertakan.
