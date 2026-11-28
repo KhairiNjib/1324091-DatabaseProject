@@ -22,24 +22,22 @@ Contoh dashboard diambil dari tangkapan layar pada laporan proyek; angka yang te
 - HTML, CSS, JavaScript, dan aset Bootstrap
 - Docker Compose
 
-## Struktur data
+## Struktur data (LRS)
 
-Database `dbinvoice1` memiliki empat tabel:
+LRS aplikasi terdiri dari empat tabel:
 
 | Tabel | Kolom utama |
 |---|---|
 | `customer` | `customer_id` (PK), `customer_name`, `address`, `city`, `phone` |
-| `invoice` | `invoice_id` (PK), `customer_id` (FK, UNIQUE), `invoice_date`, `no_pr`, `no_po`, `payment` |
-| `product` | `product_id` (PK), `description`, `price`, `unit` |
-| `invoice_detail` | `invoice_id` (FK, UNIQUE), `product_id` (FK, UNIQUE), `quantity`, `extension` |
+| `invoice` | `invoice_id` (PK), `customer_id` (FK), `no_po`, `no_pr`, `payment`, `invoice_date` |
+| `detail_invoice` | `invoice_id` (PK, FK), `product_id` (PK, FK), `quantity`, `no_pr`, `extension` |
+| `product` | `product_id` (PK), `unit`, `description`, `price` |
 
-Relasinya: customer ke invoice, invoice ke detail, dan product ke detail. Diagram berikut mengikuti skema aktual pada `Aplikasi/dbinvoice1.sql`:
+`detail_invoice` memakai primary key gabungan (`invoice_id`, `product_id`) untuk mengidentifikasi baris produk pada sebuah invoice. Relasi satu-ke-banyaknya: customer → invoice, invoice → detail invoice, dan product → detail invoice.
 
-![Diagram struktur database dbinvoice1](docs/data-model.svg)
+![LRS Sistem Invoice CV Kanthi Harum](docs/data-model.svg)
 
-Karena kolom foreign key pada `invoice` dan `invoice_detail` diberi batasan `UNIQUE`, skema sekarang hanya mengizinkan maksimal satu invoice per customer, satu detail per invoice, serta satu pemakaian setiap produk secara keseluruhan. Tabel `invoice_detail` juga tidak memiliki primary key yang dideklarasikan. Selain itu, `product.price` dan `invoice_detail.extension` bertipe teks, sedangkan `product.unit` bertipe integer; tipe ini perlu ditinjau jika skema dikembangkan.
-
-Diagram ERD di dalam laporan DOCX berbeda dari SQL yang dijalankan aplikasi (termasuk nama tabel detail dan kunci); gunakan diagram di atas sebagai acuan kondisi repo saat ini.
+**Perbedaan implementasi:** LRS ini mengikuti diagram yang diberikan. SQL yang dijalankan Compose (`Aplikasi/dbinvoice1.sql`) belum sama: tabelnya bernama `invoice_detail`, tidak memiliki kolom `no_pr` pada tabel detail, dan indeks `UNIQUE` membatasi satu invoice per customer serta satu detail per invoice/produk. Perlu menyelaraskan SQL dengan LRS sebelum mengandalkan relasi satu-ke-banyak yang digambarkan.
 
 ## Menjalankan aplikasi
 
@@ -74,7 +72,7 @@ Database `dbinvoice1` dan data contoh dibuat dari `Aplikasi/dbinvoice1.sql` saat
 │   ├── index.php          # Halaman awal
 │   └── home.php           # Dashboard
 ├── docs/
-│   ├── data-model.svg      # Diagram database dari skema SQL saat ini
+│   ├── data-model.svg      # Diagram LRS yang diberikan
 │   └── screenshots/       # Tangkapan layar GUI untuk README
 ├── docker-compose.yml
 ├── Laporan BasisData_RasyaKhairi3.docx
