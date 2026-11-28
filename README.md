@@ -9,12 +9,37 @@ Aplikasi web sederhana untuk mengelola data customer, produk, dan invoice. Proye
 - Membuat dan mengubah invoice serta detail produk.
 - Melihat dan mencetak invoice.
 
+## Tampilan
+
+Contoh dashboard diambil dari tangkapan layar pada laporan proyek; angka yang terlihat adalah data contoh.
+
+![Dashboard Sistem Invoice](docs/screenshots/dashboard.png)
+
 ## Teknologi
 
 - PHP 8.2 dengan Apache dan ekstensi `mysqli`
 - MariaDB 10.11
 - HTML, CSS, JavaScript, dan aset Bootstrap
 - Docker Compose
+
+## Struktur data
+
+Database `dbinvoice1` memiliki empat tabel:
+
+| Tabel | Kolom utama |
+|---|---|
+| `customer` | `customer_id` (PK), `customer_name`, `address`, `city`, `phone` |
+| `invoice` | `invoice_id` (PK), `customer_id` (FK, UNIQUE), `invoice_date`, `no_pr`, `no_po`, `payment` |
+| `product` | `product_id` (PK), `description`, `price`, `unit` |
+| `invoice_detail` | `invoice_id` (FK, UNIQUE), `product_id` (FK, UNIQUE), `quantity`, `extension` |
+
+Relasinya: customer ke invoice, invoice ke detail, dan product ke detail. Diagram berikut mengikuti skema aktual pada `Aplikasi/dbinvoice1.sql`:
+
+![Diagram struktur database dbinvoice1](docs/data-model.svg)
+
+Karena kolom foreign key pada `invoice` dan `invoice_detail` diberi batasan `UNIQUE`, skema sekarang hanya mengizinkan maksimal satu invoice per customer, satu detail per invoice, serta satu pemakaian setiap produk secara keseluruhan. Tabel `invoice_detail` juga tidak memiliki primary key yang dideklarasikan. Selain itu, `product.price` dan `invoice_detail.extension` bertipe teks, sedangkan `product.unit` bertipe integer; tipe ini perlu ditinjau jika skema dikembangkan.
+
+Diagram ERD di dalam laporan DOCX berbeda dari SQL yang dijalankan aplikasi (termasuk nama tabel detail dan kunci); gunakan diagram di atas sebagai acuan kondisi repo saat ini.
 
 ## Menjalankan aplikasi
 
@@ -48,6 +73,9 @@ Database `dbinvoice1` dan data contoh dibuat dari `Aplikasi/dbinvoice1.sql` saat
 │   ├── koneksi.php        # Koneksi mysqli melalui environment variable
 │   ├── index.php          # Halaman awal
 │   └── home.php           # Dashboard
+├── docs/
+│   ├── data-model.svg      # Diagram database dari skema SQL saat ini
+│   └── screenshots/       # Tangkapan layar GUI untuk README
 ├── docker-compose.yml
 ├── Laporan BasisData_RasyaKhairi3.docx
 └── Praktik_SA03_091_Rasya khairi Najib.pdf
