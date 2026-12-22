@@ -7,9 +7,10 @@ if (isset($_POST['proses'])) {
   $invoice_date = $_POST['invoice_date'];
   $no_pr = $_POST['no_pr'];
   $no_po = $_POST['no_po'];
+  $payment = $_POST['payment'];
 
-  $query = "INSERT INTO invoice (customer_id, invoice_id, invoice_date, no_po, no_pr) 
-  VALUES ('$customer_id', '$invoice_id', '$invoice_date', '$no_po', '$no_pr')";
+  $query = "INSERT INTO invoice (payment, customer_id, invoice_id, invoice_date, no_po, no_pr) 
+  VALUES ('$payment' , '$customer_id', '$invoice_id', '$invoice_date', '$no_po', '$no_pr')";
   $eksekusi = mysqli_query($conn, $query);
 
   if ($eksekusi) {
@@ -138,6 +139,11 @@ if (isset($_POST['proses'])) {
                 <div class="modern-input-group">
                     <label>No. PO</label>
                     <input type="text" name="no_po" class="form-control" placeholder="Nomor Purchase Order">
+                </div>
+
+                <div class="modern-input-group">
+                    <label>Payment</label>
+                    <input type="text" name="payment" class="form-control" placeholder="nilai" value="0" readonly>
                 </div>
 
                 <hr class="mt-3 mb-3">
